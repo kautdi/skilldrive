@@ -1,0 +1,108 @@
+name: clouddrive
+
+x-api: &api
+  build: ./backend
+  restart: unless-stopped
+  volumes: [legacy_test:/var/lib/clouddrive-test]
+  environment:
+    APP_NAME: CloudDrive
+    APP_ENV: ${APP_ENV:-local}
+    APP_DEBUG: "false"
+    APP_KEY: ${APP_KEY:?Set APP_KEY in .env}
+    APP_URL: ${APP_URL:-http://localhost:8080}
+    DB_CONNECTION: pgsql
+    DB_HOST: postgres
+    DB_DATABASE: ${POSTGRES_DB:-clouddrive}
+    DB_USERNAME: ${POSTGRES_USER:-clouddrive}
+    DB_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    REDIS_HOST: redis
+    REDIS_CLIENT: predis
+    CACHE_STORE: redis
+    SESSION_DRIVER: database
+    SESSION_COOKIE: ${SESSION_COOKIE:-clouddrive_session}
+    SESSION_SECURE_COOKIE: ${SESSION_SECURE_COOKIE:-false}
+    QUEUE_CONNECTION: redis
+    LOG_CHANNEL: stderr
+    DRIVE_STORAGE: ${DRIVE_STORAGE:-disabled}
+    DRIVE_TEST_PATH: /var/lib/clouddrive-test
+    DRIVE_KEK: ${DRIVE_KEK:-}
+    TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+    TELEGRAM_CHAT_ID: ${TELEGRAM_CHAT_ID:-}
+    DISCORD_BOT_TOKEN: ${DISCORD_BOT_TOKEN:-}
+    DISCORD_CHANNEL_ID: ${DISCORD_CHANNEL_ID:-}
+    DISCORD_PART_LIMIT: ${DISCORD_PART_LIMIT:-8388636}
+    MAIL_MAILER: ${MAIL_MAILER:-smtp}
+    MAIL_HOST: ${MAIL_HOST:-}
+    MAIL_PORT: ${MAIL_PORT:-587}
+    MAIL_USERNAME: ${MAIL_USERNAME:-}
+    MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+    MAIL_SCHEME: ${MAIL_SCHEME:-smtp}
+    MAIL_FROM_ADDRESS: ${MAIL_FROM_ADDRESS:-}
+    TRUST_PROXIES: ${TRUST_PROXIES:-}
+  depends_on:
+    postgres:
+      condition: service_healthy
+    redis:
+      condition: service_healthy
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-clouddrive}
+      POSTGRES_USER: ${POSTGRES_USER:-clouddrive}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    volumes: [db:/var/lib/postgresql/data]
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
+      interval: 5s
+      timeout: 4s
+      retries: 12
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    healthcheck:
+      test: [CMD, redis-cli, ping]
+      interval: 5s
+      timeout: 4s
+      retries: 12
+  api:
+    <<: *api
+    command: ["sh", "-c", "php artisan migrate --force && exec php-fpm"]
+    healthcheck:
+      test: [CMD, php, -r, 'exit(@fsockopen("127.0.0.1", 9000) ? 0 : 1);']
+      interval: 5s
+      timeout: 3s
+      retries: 12
+  scheduler:
+    <<: *api
+    depends_on:
+      api: { condition: service_healthy }
+    command: ["sh", "-c", "exec php artisan schedule:work"]
+  web:
+    build: ./frontend
+    restart: unless-stopped
+    healthcheck:
+      test: [CMD, node, -e, 'fetch("http://127.0.0.1:3000/drive").then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))']
+      interval: 5s
+      timeout: 4s
+      retries: 12
+  nginx:
+    image: nginx:1.28-alpine
+    restart: unless-stopped
+    depends_on:
+      api: { condition: service_healthy }
+      web: { condition: service_healthy }
+    healthcheck:
+      test: [CMD, wget, -q, -O, /dev/null, 'http://127.0.0.1:8080/up']
+      interval: 5s
+      timeout: 4s
+      retries: 12
+    ports: ["${HTTP_BIND:-127.0.0.1}:${HTTP_PORT:-8080}:8080"]
+    volumes:
+      - ./infra/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+
+volumes:
+  db:
+  legacy_test:
