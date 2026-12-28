@@ -5,7 +5,7 @@ x-api: &api
   restart: unless-stopped
   volumes: [legacy_test:/var/lib/clouddrive-test]
   environment:
-    APP_NAME: CloudDrive
+    APP_NAME: DriveBox
     APP_ENV: ${APP_ENV:-local}
     APP_DEBUG: "false"
     APP_KEY: ${APP_KEY:?Set APP_KEY in .env}

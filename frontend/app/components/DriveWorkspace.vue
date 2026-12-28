@@ -707,7 +707,7 @@ onUnmounted(() => {
 
 <template>
   <div v-if="authMode || publicToken" class="entry">
-    <NuxtLink to="/drive" class="brand entry-brand"><span class="brand-icon"><Cloud aria-hidden="true" /></span><span>CloudDrive</span></NuxtLink>
+    <NuxtLink to="/drive" class="brand entry-brand"><span class="brand-icon"><Cloud aria-hidden="true" /></span><span>DriveBox</span></NuxtLink>
     <main class="entry-card">
       <template v-if="publicToken">
         <div class="entry-symbol"><component :is="publicData?.locked ? LockKeyhole : Link2" /></div>
@@ -748,7 +748,7 @@ onUnmounted(() => {
   <div v-else class="workspace" @dragenter="dragEnter" @dragover="dragOver" @dragleave="dragLeave" @drop="drop">
     <button v-if="showSidebar" class="mobile-scrim" :aria-label="t('close')" @click="showSidebar = false"></button>
     <aside class="sidebar glass" :class="{ 'mobile-shown': showSidebar }">
-      <NuxtLink to="/drive" class="brand"><span class="brand-icon"><Cloud aria-hidden="true" /></span><span>CloudDrive<small>{{ t('personal') }}</small></span></NuxtLink>
+      <NuxtLink to="/drive" class="brand"><span class="brand-icon"><Cloud aria-hidden="true" /></span><span>DriveBox<small>{{ t('personal') }}</small></span></NuxtLink>
       <UButton class="create-button" size="lg" @click="showMenu($event, 'new')"><Plus :size="20" /> {{ t('new') }} <ChevronDown :size="15" class="create-chevron" /></UButton>
       <p class="side-label">{{ t('workspace') }}</p>
       <nav class="side-nav" :aria-label="t('workspace')">
@@ -763,7 +763,7 @@ onUnmounted(() => {
           <div class="storage-top"><span class="storage-icon"><HardDrive :size="16" /></span><span>{{ t('storage') }}</span></div>
           <div class="storage-caption"><span>{{ t('storageUsed') }}</span><strong>{{ bytes(storageUsed) }}</strong></div>
         </div>
-        <div class="sidebar-footer"><i></i><span>{{ state.demo ? t('demo') : state.account?.storage === 'telegram' ? t('telegramStorage') : 'CloudDrive' }}</span></div>
+        <div class="sidebar-footer"><i></i><span>{{ state.demo ? t('demo') : state.account?.storage === 'telegram' ? t('telegramStorage') : 'DriveBox' }}</span></div>
       </div>
     </aside>
 
@@ -785,7 +785,7 @@ onUnmounted(() => {
         </form>
         <div class="top-actions">
           <button class="icon-button transfer-trigger" :class="{ chosen: showTransfers }" :aria-label="t('transfers')" @click="showTransfers = !showTransfers"><ArrowDownToLine :size="19" /><i v-if="activeCount"></i></button>
-          <button class="avatar" :aria-label="t('account')" @click="showMenu($event, 'account')">{{ state.account?.name.charAt(0).toUpperCase() || 'CD' }}</button>
+          <button class="avatar" :aria-label="t('account')" @click="showMenu($event, 'account')">{{ state.account?.name.charAt(0).toUpperCase() || 'DB' }}</button>
         </div>
       </header>
 
@@ -802,7 +802,9 @@ onUnmounted(() => {
               <h1>{{ breadcrumbs.at(-1)?.name && isDirectory ? breadcrumbs.at(-1)?.name : displayTitle }}</h1>
               <p v-if="isDirectory && !folderId">{{ t('subtitle') }}</p><p v-if="page === 'search' && route.query.q">«{{ route.query.q }}»</p></div>
               <div v-if="page !== 'settings' && page !== 'admin'" class="heading-actions">
-                <UButton v-if="isDirectory && folderId" class="secondary-button top-upload" color="neutral" variant="outline" @click="chooseFiles()"><CloudUpload :size="18" /> {{ t('upload') }}</UButton>
+                <UButton v-if="isDirectory && !previewId" class="secondary-button top-upload" color="neutral" variant="outline" :aria-label="t('upload')" @click="chooseFiles()">
+                  <CloudUpload :size="18" /><span class="top-upload-label">{{ t('upload') }}</span>
+                </UButton>
                 <button class="icon-button inspector-toggle" :class="{ chosen: state.inspector }" :aria-label="t('details')" :aria-pressed="state.inspector" @click="state.inspector = !state.inspector"><PanelRight :size="19" /></button>
               </div>
             </div>
@@ -839,19 +841,6 @@ onUnmounted(() => {
             </template>
 
             <template v-else>
-              <section v-if="isDirectory && !folderId && !previewId" class="upload-banner">
-                <div class="banner-content">
-                  <h2>{{ t('heroTitle') }}</h2><p>{{ t('heroBody') }}</p>
-                  <button class="banner-button" @click="chooseFiles()"><Plus :size="17" /> {{ t('upload') }}</button>
-                </div>
-                <div class="banner-art" aria-hidden="true">
-                  <div class="orbit one"></div><div class="orbit two"></div><div class="orbit three"></div>
-                  <div class="cloud-tile back-tile"><Folder :size="48" /></div>
-                  <div class="cloud-tile front-tile"><CloudUpload :size="66" :stroke-width="1.5" /></div>
-                  <i class="art-spark spark-one"></i><i class="art-spark spark-two"></i><i class="art-spark spark-three"></i>
-                </div>
-              </section>
-
               <div v-if="loading" class="loading" role="status"><LoaderCircle :size="22" /> {{ t('loading') }}</div>
               <div v-else-if="error" class="empty" role="alert"><Info :size="36" /><h2>{{ error }}</h2><UButton @click="load()">{{ t('retry') }}</UButton></div>
               <template v-else>

@@ -1,4 +1,4 @@
-# CloudDrive
+# DriveBox
 
 Рабочая сборка MVP по ТЗ. Интерфейс Nuxt 4, Vue 3, Nuxt UI, Tailwind CSS 4, Pinia и vue-i18n. Сервер Laravel 12 и Sanctum, REST API и миграции PostgreSQL. Вход в демо открывает изолированный диск браузера, где тестовые загрузки сохраняются в IndexedDB. Для серверного диска зарегистрируйте аккаунт через меню профиля.
 
@@ -25,7 +25,7 @@ npm run build
 HOST=127.0.0.1 PORT=3001 node .output/server/index.mjs
 ```
 
-Откройте [локальный CloudDrive](http://127.0.0.1:3001/drive). В режиме `test` Laravel хранит зашифрованные тестовые реплики в системном временном каталоге. Путь можно переопределить через `DRIVE_TEST_PATH`. Для отладки фоновых операций в том же окружении выполните `DRIVE_STORAGE=test php artisan drive:maintain` из каталога backend. При `APP_ENV=local` и `testing` сервер позволяет использовать диск без подтверждения почты.
+Откройте [локальный DriveBox](http://127.0.0.1:3001/drive). В режиме `test` Laravel хранит зашифрованные тестовые реплики в системном временном каталоге. Путь можно переопределить через `DRIVE_TEST_PATH`. Для отладки фоновых операций в том же окружении выполните `DRIVE_STORAGE=test php artisan drive:maintain` из каталога backend. При `APP_ENV=local` и `testing` сервер позволяет использовать диск без подтверждения почты.
 
 ## Контейнерный стенд
 

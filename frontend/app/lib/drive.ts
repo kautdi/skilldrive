@@ -96,7 +96,7 @@ const folderSamples = [
   ['projects','Проекты','blue'],['documents','Документы','purple'],['media','Медиа','green'],['archive','Архив','orange'],
 ] as const
 const fileSamples = [
-  ['brand','Брендбук CloudDrive.pdf','application/pdf',1794,'brand.pdf',null,0],
+  ['brand','Брендбук DriveBox.pdf','application/pdf',1794,'brand.pdf',null,0],
   ['mood','Пейзаж.png','image/png',5127,'landscape.png',null,1],
   ['notes','Заметки к проекту.txt','text/plain',407,'notes.txt',null,2],
   ['plan','План релиза.csv','text/csv',251,'plan.csv',null,4],

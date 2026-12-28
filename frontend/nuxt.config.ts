@@ -12,8 +12,8 @@ export default defineNuxtConfig({
     '/sanctum/**': { proxy: api + '/sanctum/**' },
   },
   app: { head: {
-    title: 'CloudDrive — Личный диск',
-    link: [{ rel: 'icon', href: '/favicon.ico', type: 'image/x-icon' }],
+    title: 'DriveBox — Личный диск',
+    link: [{ rel: 'icon', href: '/drivebox-icon.png', type: 'image/png', sizes: '48x48' }],
     meta: [{ name: 'description', content: 'Файлы, папки и безопасный общий доступ.' }, { name: 'theme-color', content: '#f7f9fd' }],
   } },
   compatibilityDate: '2025-11-01',
