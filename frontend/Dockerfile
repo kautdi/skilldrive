@@ -1,9 +1,10 @@
 FROM node:24-alpine AS build
 WORKDIR /app
 COPY package.json package-lock.json ./
-RUN npm ci --no-audit --no-fund
+# Give live services CPU priority when building on the shared VPS.
+RUN nice -n 15 npm ci --no-audit --no-fund
 COPY . .
-RUN npm run build
+RUN nice -n 15 npm run build
 FROM node:24-alpine
 WORKDIR /app
 ENV HOST=0.0.0.0 PORT=3000 NODE_ENV=production
